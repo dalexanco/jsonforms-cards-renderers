@@ -1,34 +1,68 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useMemo, useState } from 'react'
 import './App.css'
+import { JsonForms } from '@jsonforms/react'
+import { vanillaCells, vanillaRenderers } from '@jsonforms/vanilla-renderers'
+import { CardArrayRenderer } from './renderers/CardArrayRenderer'
+import { cardArrayRendererTester } from './renderers/cardArrayRendererTester'
+import type { JsonSchema, UISchemaElement, JsonFormsRendererRegistryEntry } from '@jsonforms/core'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [data, setData] = useState({
+    contacts: [
+      { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
+      { firstName: 'Grace', lastName: 'Hopper', email: 'grace@example.com' },
+    ],
+  })
+
+  const schema: JsonSchema = useMemo(
+    () => ({
+      type: 'object',
+      properties: {
+        contacts: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              firstName: { type: 'string' },
+              lastName: { type: 'string' },
+              email: { type: 'string', format: 'email' },
+            },
+            required: ['firstName', 'lastName'],
+          },
+        },
+      },
+    }),
+    []
+  )
+
+  const uischema: UISchemaElement = useMemo(
+    () => ({
+      type: 'VerticalLayout',
+      elements: [
+        {
+          type: 'Control',
+          scope: '#/properties/contacts',
+        },
+      ],
+    }),
+    []
+  )
+
+  const renderers: JsonFormsRendererRegistryEntry[] = useMemo(
+    () => [...vanillaRenderers, { tester: cardArrayRendererTester, renderer: CardArrayRenderer } as JsonFormsRendererRegistryEntry],
+    []
+  )
+
+  const cells = useMemo(() => [...vanillaCells], [])
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
+    <div>
+      <h1>JSON Forms - Card Array Renderer</h1>
       <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+        <JsonForms schema={schema} uischema={uischema} data={data} renderers={renderers} cells={cells} onChange={({ data }) => setData(data)} />
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+      <pre style={{ textAlign: 'left' }}>{JSON.stringify(data, null, 2)}</pre>
+    </div>
   )
 }
 

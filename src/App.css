@@ -40,3 +40,44 @@
 .read-the-docs {
   color: #888;
 }
+
+/* JSON Forms card array styles */
+.jf-card-array {
+  text-align: left;
+}
+.jf-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.jf-card {
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+.jf-card.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  cursor: pointer;
+}
+.jf-card-body {
+  margin-bottom: 8px;
+}
+.jf-card-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+.jf-btn {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f7f7f7;
+  cursor: pointer;
+}
+.jf-btn.danger {
+  border-color: #d33;
+  color: #d33;
+}
