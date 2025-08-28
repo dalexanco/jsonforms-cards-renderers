@@ -1,7 +1,9 @@
-import React from 'react';
-import type { JsonSchema } from '@jsonforms/core';
-import { JsonFormsDispatch, withJsonFormsControlProps } from '@jsonforms/react';
-import type { ControlProps } from '@jsonforms/core';
+import React from "react";
+import type { JsonSchema } from "@jsonforms/core";
+import { Generate } from "@jsonforms/core";
+import { JsonFormsDispatch, withJsonFormsControlProps } from "@jsonforms/react";
+import type { ControlProps } from "@jsonforms/core";
+import { useStyleContext } from "@jsonforms/vanilla-renderers";
 
 type Props = ControlProps & {
   data: unknown[] | undefined;
@@ -16,8 +18,27 @@ const CardArrayRendererComponent: React.FC<Props> = ({
   cells,
   handleChange,
 }) => {
-  const itemsSchema = (schema?.items || {}) as JsonSchema;
+  const itemsSchema = React.useMemo(
+    () => (schema?.items || {}) as JsonSchema,
+    [schema]
+  );
   const items: unknown[] = Array.isArray(data) ? data : [];
+  const itemUiSchema = React.useMemo(
+    () => Generate.uiSchema(itemsSchema),
+    [itemsSchema]
+  );
+
+  const styleContext = useStyleContext();
+  const getStyleClassName = React.useCallback(
+    (styleId: string): string | undefined => {
+      const styleEntry = styleContext?.styles?.find((s) => s.name === styleId);
+      if (!styleEntry?.classNames) return "";
+
+      const classNames = Array.isArray(styleEntry.classNames) ? styleEntry.classNames : styleEntry.classNames();
+      return classNames.join(" ");
+    },
+    [styleContext.styles]
+  );
 
   const addItem = () => {
     const next = [...items, {}];
@@ -30,27 +51,35 @@ const CardArrayRendererComponent: React.FC<Props> = ({
   };
 
   return (
-    <div className="jf-card-array">
-      <div className="jf-card-grid">
+    <div className={getStyleClassName("array.layout")}>
+      <div className={getStyleClassName("array.children")}>
         {items.map((_, index) => (
-          <div className="jf-card" key={index}>
-            <div className="jf-card-body">
+          <div className={getStyleClassName("array.item")} key={index}>
+            <div className={getStyleClassName("array.itemContent")}>
               <JsonFormsDispatch
                 schema={itemsSchema}
-                uischema={undefined}
+                uischema={itemUiSchema}
                 path={`${path}.${index}`}
                 renderers={renderers}
                 cells={cells}
               />
             </div>
-            <div className="jf-card-footer">
-              <button type="button" className="jf-btn danger" onClick={() => removeItem(index)}>
+            <div className={getStyleClassName("array.itemToolbar")}>
+              <button
+                type="button"
+                className={getStyleClassName("array.itemDelete")}
+                onClick={() => removeItem(index)}
+              >
                 Remove
               </button>
             </div>
           </div>
         ))}
-        <button type="button" className="jf-card add" onClick={addItem}>
+        <button
+          type="button"
+          className={getStyleClassName("array.add")}
+          onClick={addItem}
+        >
           + Add
         </button>
       </div>
@@ -58,4 +87,6 @@ const CardArrayRendererComponent: React.FC<Props> = ({
   );
 };
 
-export const CardArrayRenderer = withJsonFormsControlProps(CardArrayRendererComponent);
+export const CardArrayRenderer = withJsonFormsControlProps(
+  CardArrayRendererComponent
+);

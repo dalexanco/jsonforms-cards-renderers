@@ -1,2 +1,3 @@
-export { CardArrayRenderer, cardArrayRendererTester } from './renderers/CardArrayRenderer';
+export { CardArrayRenderer } from './renderers/CardArrayRenderer';
+export { cardArrayRendererTester } from './renderers/cardArrayRendererTester';
 
