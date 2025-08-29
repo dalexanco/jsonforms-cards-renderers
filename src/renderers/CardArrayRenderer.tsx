@@ -34,19 +34,42 @@ const CardArrayRendererComponent: React.FC<Props> = ({
       const styleEntry = styleContext?.styles?.find((s) => s.name === styleId);
       if (!styleEntry?.classNames) return "";
 
-      const classNames = Array.isArray(styleEntry.classNames) ? styleEntry.classNames : styleEntry.classNames();
+      const classNames = Array.isArray(styleEntry.classNames)
+        ? styleEntry.classNames
+        : styleEntry.classNames();
       return classNames.join(" ");
     },
     [styleContext.styles]
   );
 
-  const addItem = () => {
+  const handleAddItem = () => {
+    if (!handleChange) return;
+    // Fallback to handleChange for compatibility
     const next = [...items, {}];
     handleChange(path, next);
   };
 
-  const removeItem = (index: number) => {
+  const handleRemoveItem = (index: number) => {
+    if (!handleChange) return;
+    // Fallback to handleChange for compatibility
     const next = items.filter((_, i) => i !== index);
+    handleChange(path, next);
+  };
+
+  const handleMoveUp = (index: number) => {
+    if (!handleChange || index <= 0) return;
+
+    // Fallback to handleChange for compatibility
+    const next = [...items];
+    [next[index], next[index - 1]] = [next[index - 1], next[index]];
+    handleChange(path, next);
+  };
+
+  const handleMoveDown = (index: number) => {
+    if (!handleChange || index >= items.length - 1) return;
+    // Fallback to handleChange for compatibility
+    const next = [...items];
+    [next[index], next[index + 1]] = [next[index + 1], next[index]];
     handleChange(path, next);
   };
 
@@ -65,20 +88,41 @@ const CardArrayRendererComponent: React.FC<Props> = ({
               />
             </div>
             <div className={getStyleClassName("array.itemToolbar")}>
-              <button
-                type="button"
-                className={getStyleClassName("array.itemDelete")}
-                onClick={() => removeItem(index)}
-              >
-                Remove
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={getStyleClassName("array.itemMoveUp")}
+                  onClick={() => handleMoveUp(index)}
+                  disabled={index === 0}
+                  title="Move Up"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className={getStyleClassName("array.itemMoveDown")}
+                  onClick={() => handleMoveDown(index)}
+                  disabled={index === items.length - 1}
+                  title="Move Down"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  className={getStyleClassName("array.itemDelete")}
+                  onClick={() => handleRemoveItem(index)}
+                  title="Remove"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           </div>
         ))}
         <button
           type="button"
           className={getStyleClassName("array.add")}
-          onClick={addItem}
+          onClick={handleAddItem}
         >
           + Add
         </button>
