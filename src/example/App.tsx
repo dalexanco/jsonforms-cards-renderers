@@ -11,7 +11,7 @@ import {
   type JsonSchema,
   type UISchemaElement,
 } from "@jsonforms/core";
-import { cardArrayRendererRegistry } from ".";
+import { cardArrayRendererRegistry } from "..";
 
 const renderers = [...vanillaRenderers, cardArrayRendererRegistry];
 

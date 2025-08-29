@@ -9,6 +9,6 @@
     "skipLibCheck": true
   },
   "include": ["src/index.ts", "src/renderers/**/*.ts", "src/renderers/**/*.tsx"],
-  "exclude": ["src/App.tsx", "src/main.tsx"]
+  "exclude": ["src/example/App.tsx", "src/example/main.tsx"]
 }
 
