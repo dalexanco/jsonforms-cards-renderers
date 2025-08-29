@@ -1,14 +1,20 @@
 import React from "react";
 import type { JsonSchema } from "@jsonforms/core";
 import { Generate } from "@jsonforms/core";
-import { JsonFormsDispatch, withJsonFormsControlProps } from "@jsonforms/react";
+import {
+  JsonFormsDispatch,
+  withJsonFormsControlProps,
+  withTranslateProps,
+  type TranslateProps,
+} from "@jsonforms/react";
 import type { ControlProps } from "@jsonforms/core";
 import { useStyleContext } from "@jsonforms/vanilla-renderers";
 
-type Props = ControlProps & {
-  data: unknown[] | undefined;
-  schema: JsonSchema;
-};
+type Props = ControlProps &
+  TranslateProps & {
+    data: unknown[] | undefined;
+    schema: JsonSchema;
+  };
 
 const CardArrayRendererComponent: React.FC<Props> = ({
   data,
@@ -17,6 +23,7 @@ const CardArrayRendererComponent: React.FC<Props> = ({
   renderers,
   cells,
   handleChange,
+  t,
 }) => {
   const itemsSchema = React.useMemo(
     () => (schema?.items || {}) as JsonSchema,
@@ -44,14 +51,14 @@ const CardArrayRendererComponent: React.FC<Props> = ({
 
   const handleAddItem = () => {
     if (!handleChange) return;
-    // Fallback to handleChange for compatibility
+
     const next = [...items, {}];
     handleChange(path, next);
   };
 
   const handleRemoveItem = (index: number) => {
     if (!handleChange) return;
-    // Fallback to handleChange for compatibility
+
     const next = items.filter((_, i) => i !== index);
     handleChange(path, next);
   };
@@ -59,7 +66,6 @@ const CardArrayRendererComponent: React.FC<Props> = ({
   const handleMoveUp = (index: number) => {
     if (!handleChange || index <= 0) return;
 
-    // Fallback to handleChange for compatibility
     const next = [...items];
     [next[index], next[index - 1]] = [next[index - 1], next[index]];
     handleChange(path, next);
@@ -67,7 +73,7 @@ const CardArrayRendererComponent: React.FC<Props> = ({
 
   const handleMoveDown = (index: number) => {
     if (!handleChange || index >= items.length - 1) return;
-    // Fallback to handleChange for compatibility
+    
     const next = [...items];
     [next[index], next[index + 1]] = [next[index + 1], next[index]];
     handleChange(path, next);
@@ -94,26 +100,26 @@ const CardArrayRendererComponent: React.FC<Props> = ({
                   className={getStyleClassName("array.itemMoveUp")}
                   onClick={() => handleMoveUp(index)}
                   disabled={index === 0}
-                  title="Move Up"
+                  title={t("array.moveUp.tooltip", "Move item up")}
                 >
-                  ↑
+                  {t("array.moveUp.label", "↑")}
                 </button>
                 <button
                   type="button"
                   className={getStyleClassName("array.itemMoveDown")}
                   onClick={() => handleMoveDown(index)}
                   disabled={index === items.length - 1}
-                  title="Move Down"
+                  title={t("array.moveDown.tooltip", "Move item down")}
                 >
-                  ↓
+                  {t("array.moveDown.label", "↓")}
                 </button>
                 <button
                   type="button"
                   className={getStyleClassName("array.itemDelete")}
                   onClick={() => handleRemoveItem(index)}
-                  title="Remove"
+                  title={t("array.delete.tooltip", "Remove this item")}
                 >
-                  Remove
+                  {t("array.delete.label", "Remove")}
                 </button>
               </div>
             </div>
@@ -124,7 +130,7 @@ const CardArrayRendererComponent: React.FC<Props> = ({
           className={getStyleClassName("array.add")}
           onClick={handleAddItem}
         >
-          + Add
+          {t("array.add.label", "+ Add")}
         </button>
       </div>
     </div>
@@ -132,5 +138,5 @@ const CardArrayRendererComponent: React.FC<Props> = ({
 };
 
 export const CardArrayRenderer = withJsonFormsControlProps(
-  CardArrayRendererComponent
+  withTranslateProps(CardArrayRendererComponent)
 );

@@ -6,7 +6,11 @@ import {
   vanillaRenderers,
   type StyleContext,
 } from "@jsonforms/vanilla-renderers";
-import type { JsonSchema, UISchemaElement } from "@jsonforms/core";
+import {
+  defaultTranslator,
+  type JsonSchema,
+  type UISchemaElement,
+} from "@jsonforms/core";
 import { cardArrayRendererRegistry } from ".";
 
 const renderers = [...vanillaRenderers, cardArrayRendererRegistry];
@@ -41,11 +45,25 @@ const styleContextValue: StyleContext = {
     },
     {
       name: "array.itemMoveUp",
-      classNames: ["btn", "btn-sm", "btn-outline", "btn-primary", "min-w-0", "px-2"],
+      classNames: [
+        "btn",
+        "btn-sm",
+        "btn-outline",
+        "btn-primary",
+        "min-w-0",
+        "px-2",
+      ],
     },
     {
       name: "array.itemMoveDown",
-      classNames: ["btn", "btn-sm", "btn-outline", "btn-primary", "min-w-0", "px-2"],
+      classNames: [
+        "btn",
+        "btn-sm",
+        "btn-outline",
+        "btn-primary",
+        "min-w-0",
+        "px-2",
+      ],
     },
     {
       name: "array.itemDelete",
@@ -98,7 +116,21 @@ const styleContextValue: StyleContext = {
   ],
 };
 
+type TranslationLocale = "en";
+const translations = {
+  en: {
+    "array.moveUp.label": "Move up",
+    "array.moveUp.tooltip": "Move item up",
+    "array.moveDown.label": "Move down",
+    "array.moveDown.tooltip": "Move item down",
+    "array.delete.label": "Remove",
+    "array.delete.tooltip": "Remove this item",
+    "array.add.label": "+ Add",
+  },
+} as Record<TranslationLocale, Record<string, string>>;
+
 function App() {
+  const [locale] = useState<TranslationLocale>("en");
   const [data, setData] = useState({
     contacts: [
       { firstName: "Ada", lastName: "Lovelace", email: "ada@example.com" },
@@ -121,7 +153,7 @@ function App() {
           items: {
             type: "object",
             properties: {
-              firstName: { type: "string" },
+              firstName: { type: "string", label: "First Name" },
               lastName: { type: "string" },
               email: { type: "string", format: "email" },
             },
@@ -166,6 +198,12 @@ function App() {
               renderers={renderers}
               cells={vanillaCells}
               onChange={({ data }) => setData(data)}
+              i18n={{
+                locale,
+                translate: (key: string, defaultMessage?: string) =>
+                  translations[locale]?.[key] ??
+                  defaultTranslator(key, defaultMessage),
+              }}
             />
           </JsonFormsStyleContext.Provider>
         </div>
